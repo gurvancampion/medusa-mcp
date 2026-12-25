@@ -256,6 +256,8 @@ export function createContext(server: McpServer, medusa: MedusaClient, cfg: Medu
     config: ToolConfig<S>,
     handler: (args: ShapeOutput<S>, extra: Extra) => Promise<unknown>,
   ) {
+    // Built-in modules skip their write tools themselves; this holds extension tools to the same
+    if (cfg.readOnly && config.annotations.readOnlyHint !== true) return;
     const { structured, isWrite, ...definition } = config;
     const writes = (args: ShapeOutput<S>) => (isWrite ? isWrite(args) : config.annotations.readOnlyHint !== true);
     const cb = async (args: ShapeOutput<S>, extra: Extra): Promise<CallToolResult> => {

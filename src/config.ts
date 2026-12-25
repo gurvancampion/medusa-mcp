@@ -66,6 +66,8 @@ export function loadMedusaConfig() {
     confirmDestructive: bool("MEDUSA_CONFIRM_DESTRUCTIVE", true),
     /** Optional JSONL file that records every write tool call (they always go to stderr too). */
     auditLog: process.env.AUDIT_LOG || undefined,
+    /** JavaScript module that adds tools, HTTP routes and instructions (see extension.ts). */
+    extension: process.env.MEDUSA_EXTENSION || undefined,
     timeoutMs: Number(process.env.MEDUSA_TIMEOUT_MS ?? 20000),
   };
 }

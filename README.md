@@ -73,6 +73,30 @@ Fewer tools, less context: `MEDUSA_TOOLSETS=orders,reports` registers only those
 
 **Confirmations.** Destructive actions – canceling, refunding, capturing, deleting, bulk changes and writes through `medusa_request` – ask the user directly through [MCP elicitation](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation) with a plain-language summary ("Refund 249 CZK to the customer of order 1042?") when the client supports it (Claude Code). A declined dialog changes nothing. Turn it off with `MEDUSA_CONFIRM_DESTRUCTIVE=false`. The stateless remote connector cannot elicit, so there the client's own tool approval applies.
 
+**Extensions.** `MEDUSA_EXTENSION=/path/to/extension.mjs` loads your own tools, HTTP routes and instructions from a JavaScript module, without changing this server. Every part of its default export is optional:
+
+```js
+export default {
+  instructions: "Tools for counting drafts.", // replaces the server's own instructions
+  tools({ tool, medusa }) {
+    tool(
+      "count_drafts",
+      { title: "Count drafts", description: "How many products are drafts.", inputSchema: {}, annotations: { readOnlyHint: true } },
+      async () => ({ drafts: (await medusa.get("/admin/products", { status: ["draft"], limit: 1 })).count }),
+    );
+  },
+  routes(app, auth, medusa) {
+    // HTTP mode only; `auth` asks for the same token as /mcp
+    app.get("/drafts", auth, async (_req, res) => res.json(await medusa.get("/admin/products", { status: ["draft"] })));
+  },
+};
+```
+
+- Extension tools behave like the built-in ones: errors become tool errors and writes are logged. With `MEDUSA_READ_ONLY=true` only those marked `readOnlyHint: true` are registered; what a tool or route then does with `medusa` is up to its code.
+- The tool group settings choose among built-in tools only; extension tools are always registered.
+- The module runs inside the server, with access to the API key. Load only code you trust.
+- Its imports (e.g. `zod` for `inputSchema`) resolve from its own folder. In Docker, mount it under `/app` to use the server's packages.
+
 ## 1. Create a Medusa API key
 
 In the Medusa Admin go to **Settings → Developer → Secret API Keys → Create**. The key (`sk_…`) acts with the permissions of the user who created it, so consider a dedicated admin user that you can revoke independently.
@@ -172,6 +196,7 @@ claude mcp add --transport http medusa https://mcp.example.com/mcp \
 | `AUDIT_LOG` | | | File that receives every write tool call as a JSON line (they always go to stderr too) |
 | `REPORT_TIMEZONE` | | `UTC` | IANA timezone for date filters and report buckets |
 | `MEDUSA_TIMEOUT_MS` | | `20000` | Timeout for Medusa requests |
+| `MEDUSA_EXTENSION` | | | JavaScript module that adds tools, HTTP routes and instructions (see Extensions) |
 | `PUBLIC_URL` | HTTP | | Public HTTPS origin of this server (without `/mcp`) |
 | `OWNER_PASSWORD` | HTTP | | Password required on the consent page |
 | `MCP_STATIC_TOKEN` | | | Optional static bearer token |
