@@ -27,11 +27,37 @@ const MODULES: Record<Toolset, (ctx: ToolContext) => void> = {
   raw: registerRawTool,
 };
 
+let warned = false;
+
+/** Named tools that no module offered: a typo, or left out by another setting. Said once, not on every HTTP request. */
+function warnMissing(names: Set<string>) {
+  if (warned || !names.size) return;
+  warned = true;
+  console.error(
+    `[medusa-mcp] MEDUSA_TOOLS not registered: ${[...names].join(", ")} – unknown, or off by MEDUSA_READ_ONLY / MEDUSA_RAW_API`,
+  );
+}
+
 /** Each module registers its read tools and, unless the server is read-only, its write tools. */
 export function registerTools(server: McpServer, medusa: MedusaClient, cfg: MedusaConfig): ToolContext {
   const ctx = createContext(server, medusa, cfg);
-  registerStoreTools(ctx);
-  for (const [name, register] of Object.entries(MODULES) as [Toolset, (ctx: ToolContext) => void][])
-    if (!cfg.toolsets || cfg.toolsets.has(name)) register(ctx);
+  const missing = new Set(cfg.tools);
+  /** Registers everything a module offers, or only what MEDUSA_TOOLS names. */
+  const load = (register: (ctx: ToolContext) => void, all: boolean) =>
+    register({
+      ...ctx,
+      tool: ((name, config, handler) => {
+        if (!all && !cfg.tools?.has(name)) return;
+        missing.delete(name);
+        return ctx.tool(name, config, handler);
+      }) as ToolContext["tool"],
+    });
+
+  load(registerStoreTools, true);
+  for (const [name, register] of Object.entries(MODULES) as [Toolset, (ctx: ToolContext) => void][]) {
+    const on = !cfg.toolsets || cfg.toolsets.has(name);
+    if (on || cfg.tools) load(register, on);
+  }
+  warnMissing(missing);
   return ctx;
 }
