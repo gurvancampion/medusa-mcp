@@ -61,7 +61,7 @@ Je v [MCP Registry](https://registry.modelcontextprotocol.io) jako `io.github.tr
 
 Částky jsou v hlavních jednotkách měny (Medusa v2 neukládá haléře). Data (`2026-09-01`) se berou v `REPORT_TIMEZONE` (výchozí `UTC`, pro ČR nastav `Europe/Prague`). Velké reporty posílají průběžné notifikace o postupu.
 
-Méně toolů = méně kontextu: `MEDUSA_TOOLSETS=orders,reports` zaregistruje jen tyto skupiny (`orders`, `customers`, `products`, `catalog`, `inventory`, `pricing`, `promotions`, `reports`, `bulk`, `raw`; `get_store_info` je vždy zapnutý).
+Méně toolů = méně kontextu: `MEDUSA_TOOLSETS=orders,reports` zaregistruje jen tyto skupiny (`orders`, `customers`, `products`, `catalog`, `inventory`, `pricing`, `promotions`, `reports`, `bulk`, `raw`; `get_store_info` je vždy zapnutý). Resources pro objednávky, produkty a zákazníky i našeptávání čísel objednávek a e-mailů zákazníků v promptech jsou dostupné jen se zapnutou příslušnou skupinou.
 
 ## Víc než tooly
 
