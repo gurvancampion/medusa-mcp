@@ -63,6 +63,8 @@ Amounts are in major currency units (Medusa v2 does not store minor units). Plai
 
 Fewer tools, less context: `MEDUSA_TOOLSETS=orders,reports` registers only those groups (`orders`, `customers`, `products`, `catalog`, `inventory`, `pricing`, `promotions`, `reports`, `bulk`, `raw`; `get_store_info` is always on).
 
+Single tools: `MEDUSA_TOOLS=get_product,set_stock_level` switches tools on by name, besides the groups of `MEDUSA_TOOLSETS`. Set without `MEDUSA_TOOLSETS`, only the named tools (and `get_store_info`) are registered, and no prompts.
+
 ## Beyond tools
 
 **Interactive views (MCP Apps).** `sales_report` and `inventory_forecast` come with HTML views that clients supporting [MCP Apps](https://modelcontextprotocol.io/extensions/apps) – Claude, ChatGPT, VS Code, Goose – render inline: KPI tiles with period-over-period changes, a revenue chart, top products, discount codes and countries; and a sortable restock table with status filters, adjustable lead time and a button that asks the assistant to draft a purchase order. The views follow the client's theme and language (Czech or English), switch periods by calling the tools themselves, and make no network requests of their own. Other clients get the same data as text.
@@ -168,6 +170,7 @@ claude mcp add --transport http medusa https://mcp.example.com/mcp \
 | `MEDUSA_READ_ONLY` | | `false` | Register read and report tools only |
 | `MEDUSA_RAW_API` | | `true` | Register the generic `medusa_request` tool (GET only when read-only) |
 | `MEDUSA_TOOLSETS` | | all | Comma-separated tool groups to register, e.g. `orders,reports` |
+| `MEDUSA_TOOLS` | | | Comma-separated tool names to register besides those groups; set alone, only these |
 | `MEDUSA_CONFIRM_DESTRUCTIVE` | | `true` | Ask for confirmation through MCP elicitation before destructive actions (clients that support it) |
 | `AUDIT_LOG` | | | File that receives every write tool call as a JSON line (they always go to stderr too) |
 | `REPORT_TIMEZONE` | | `UTC` | IANA timezone for date filters and report buckets |

@@ -27,7 +27,8 @@ export function createServer(medusa: MedusaClient, cfg: MedusaConfig): McpServer
   const server = new McpServer({ name: "medusa-mcp", version: "0.4.0" }, { instructions: instructions(cfg) });
   const ctx = registerTools(server, medusa, cfg);
   registerResources(server, ctx);
-  registerPrompts(server, ctx);
+  // Prompts walk through whole groups of tools: with only single tools named there are none
+  if (!cfg.tools || cfg.toolsets?.size !== 0) registerPrompts(server, ctx);
   registerApps(server);
   return server;
 }

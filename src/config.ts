@@ -40,10 +40,17 @@ export const TOOLSETS = [
 ] as const;
 export type Toolset = (typeof TOOLSETS)[number];
 
-/** null = every toolset */
-function toolsets(): Set<Toolset> | null {
+/** Single tools named by MEDUSA_TOOLS; null = none. */
+function toolNames(): Set<string> | null {
+  const names = (process.env.MEDUSA_TOOLS ?? "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+  return names.length ? new Set(names) : null;
+}
+
+/** null = every toolset; no group when only single tools are named */
+function toolsets(tools: Set<string> | null): Set<Toolset> | null {
   const v = (process.env.MEDUSA_TOOLSETS ?? "").trim().toLowerCase();
-  if (!v || v === "all") return null;
+  if (v === "all") return null;
+  if (!v) return tools ? new Set() : null;
   const names = v.split(",").map((s) => s.trim()).filter(Boolean);
   const unknown = names.filter((n) => !(TOOLSETS as readonly string[]).includes(n));
   if (unknown.length) {
@@ -54,6 +61,7 @@ function toolsets(): Set<Toolset> | null {
 }
 
 export function loadMedusaConfig() {
+  const tools = toolNames();
   return {
     backendUrl: req("MEDUSA_BACKEND_URL").replace(/\/+$/, ""),
     apiKey: secretKey(),
@@ -61,7 +69,9 @@ export function loadMedusaConfig() {
     readOnly: bool("MEDUSA_READ_ONLY", false),
     /** Generic medusa_request tool for endpoints without a dedicated tool (GET only when read-only). */
     rawApi: bool("MEDUSA_RAW_API", true),
-    toolsets: toolsets(),
+    toolsets: toolsets(tools),
+    /** Tools switched on by name, besides the groups. */
+    tools,
     /** Ask the user through MCP elicitation before destructive actions, when the client supports it. */
     confirmDestructive: bool("MEDUSA_CONFIRM_DESTRUCTIVE", true),
     /** Optional JSONL file that records every write tool call (they always go to stderr too). */

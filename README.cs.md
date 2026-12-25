@@ -63,6 +63,8 @@ Je v [MCP Registry](https://registry.modelcontextprotocol.io) jako `io.github.tr
 
 Méně toolů = méně kontextu: `MEDUSA_TOOLSETS=orders,reports` zaregistruje jen tyto skupiny (`orders`, `customers`, `products`, `catalog`, `inventory`, `pricing`, `promotions`, `reports`, `bulk`, `raw`; `get_store_info` je vždy zapnutý).
 
+Jednotlivé tooly: `MEDUSA_TOOLS=get_product,set_stock_level` zapne tooly podle jména navíc ke skupinám z `MEDUSA_TOOLSETS`. Bez `MEDUSA_TOOLSETS` se zaregistrují jen vyjmenované tooly (a `get_store_info`) a žádné prompty.
+
 ## Víc než tooly
 
 **Interaktivní view (MCP Apps).** `sales_report` a `inventory_forecast` mají HTML view, které klienti s podporou [MCP Apps](https://modelcontextprotocol.io/extensions/apps) (Claude, ChatGPT, VS Code, Goose) vykreslí přímo v konverzaci. Dashboard ukazuje KPI se změnou oproti minulému období, graf obratu, top produkty, slevové kódy a země. Plán naskladnění je řaditelná tabulka s filtry podle stavu, nastavitelnou dodací lhůtou a tlačítkem, které nechá asistenta připravit objednávku u dodavatele. View přebírají vzhled a jazyk klienta (česky nebo anglicky), období přepínají samy voláním toolů a nedělají žádné vlastní síťové požadavky. Ostatní klienti dostanou stejná data jako text.
@@ -169,6 +171,7 @@ Kompletní tabulka proměnných je v [anglickém README](README.md#configuration
 |---|---|---|
 | `MEDUSA_READ_ONLY` | `false` | Jen čtecí a reportovací tooly |
 | `MEDUSA_TOOLSETS` | vše | Skupiny toolů oddělené čárkou, např. `orders,reports` |
+| `MEDUSA_TOOLS` | | Jména toolů oddělená čárkou navíc k těmto skupinám; samotné = jen tyto |
 | `MEDUSA_RAW_API` | `true` | Obecný tool `medusa_request` (v read-only režimu jen GET) |
 | `MEDUSA_CONFIRM_DESTRUCTIVE` | `true` | Potvrzení nevratných akcí přes MCP elicitation (u klientů, kteří to umí) |
 | `AUDIT_LOG` | | Soubor, kam se zapisuje každé zápisové volání jako JSON řádek (na stderr jdou vždy) |
