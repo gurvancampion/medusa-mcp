@@ -53,6 +53,9 @@ function toolsets(): Set<Toolset> | null {
   return new Set(names as Toolset[]);
 }
 
+/** Whether MEDUSA_TOOLSETS leaves a group on. */
+export const toolsetOn = (cfg: { toolsets: Set<Toolset> | null }, name: Toolset) => !cfg.toolsets || cfg.toolsets.has(name);
+
 export function loadMedusaConfig() {
   return {
     backendUrl: req("MEDUSA_BACKEND_URL").replace(/\/+$/, ""),

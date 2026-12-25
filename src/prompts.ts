@@ -2,6 +2,7 @@ import { z } from "zod";
 import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { DEFAULT_TZ, localDate, type ToolContext } from "./tools/helpers.js";
+import { toolsetOn } from "./config.js";
 
 const user = (text: string) => ({ messages: [{ role: "user" as const, content: { type: "text" as const, text } }] });
 const today = () => localDate(new Date().toISOString(), DEFAULT_TZ);
@@ -23,6 +24,7 @@ export function registerPrompts(server: McpServer, ctx: ToolContext) {
   const readOnlyNote = cfg.readOnly ? "\n\nThe server is read-only: describe the actions instead of performing them." : "";
 
   const orderArg = completable(z.string().describe("Order number or ID"), async (value) => {
+    if (!toolsetOn(cfg, "orders")) return [];
     try {
       const res = await medusa.get("/admin/orders", { fields: "id,display_id", order: "-created_at", q: value || undefined, limit: 20 });
       return (res.orders ?? []).map((o: any) => String(o.display_id)).filter((n: string) => n.startsWith(value ?? ""));
@@ -123,6 +125,7 @@ export function registerPrompts(server: McpServer, ctx: ToolContext) {
       description: "Everything about one customer – orders, spend, open issues – and suggestions.",
       argsSchema: {
         customer: completable(z.string().describe("E-mail or name"), async (value) => {
+          if (!toolsetOn(cfg, "customers")) return [];
           try {
             const res = await medusa.get("/admin/customers", { fields: "email", q: value || undefined, limit: 20 });
             return (res.customers ?? []).map((c: any) => c.email).filter(Boolean);

@@ -61,7 +61,7 @@ It is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as 
 
 Amounts are in major currency units (Medusa v2 does not store minor units). Plain dates (`2026-09-01`) are interpreted in `REPORT_TIMEZONE` (default `UTC`). Large reports send MCP progress notifications.
 
-Fewer tools, less context: `MEDUSA_TOOLSETS=orders,reports` registers only those groups (`orders`, `customers`, `products`, `catalog`, `inventory`, `pricing`, `promotions`, `reports`, `bulk`, `raw`; `get_store_info` is always on).
+Fewer tools, less context: `MEDUSA_TOOLSETS=orders,reports` registers only those groups (`orders`, `customers`, `products`, `catalog`, `inventory`, `pricing`, `promotions`, `reports`, `bulk`, `raw`; `get_store_info` is always on). The order, product and customer resources, and the completion of order numbers and customer e-mails in prompts, are there only when the matching group is on.
 
 ## Beyond tools
 
