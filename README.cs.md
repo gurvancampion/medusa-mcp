@@ -73,6 +73,8 @@ Méně toolů = méně kontextu: `MEDUSA_TOOLSETS=orders,reports` zaregistruje j
 
 **Potvrzování.** Nevratné akce (zrušení, refundace, stržení platby, mazání, hromadné změny a zápisy přes `medusa_request`) se uživatele přímo zeptají přes [MCP elicitation](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation) s lidsky čitelným shrnutím („Refund 249 CZK to the customer of order 1042?“), pokud to klient umí (Claude Code). Odmítnutí nic nezmění. Vypíná se `MEDUSA_CONFIRM_DESTRUCTIVE=false`. Bezstavový remote konektor se ptát neumí, tam platí schvalování toolů v klientovi.
 
+**Rozšíření.** `MEDUSA_EXTENSION=/cesta/extension.mjs` načte z JavaScriptového modulu vlastní tooly, HTTP cesty a instrukce (instrukce nahradí ty vestavěné), bez úprav serveru. Příklad a podrobnosti jsou v [anglickém README](README.md#beyond-tools). Modul běží uvnitř serveru a má přístup k API klíči, načítej jen kód, kterému věříš.
+
 ## 1. API klíč v Meduse
 
 V Medusa Adminu: **Settings → Developer → Secret API Keys → Create**. Klíč (`sk_…`) má práva uživatele, který ho vytvořil – ideálně si na to založ samostatného admin uživatele, ať jde klíč kdykoliv revokovat bez dopadu na tvůj účet.
@@ -173,6 +175,7 @@ Kompletní tabulka proměnných je v [anglickém README](README.md#configuration
 | `MEDUSA_CONFIRM_DESTRUCTIVE` | `true` | Potvrzení nevratných akcí přes MCP elicitation (u klientů, kteří to umí) |
 | `AUDIT_LOG` | | Soubor, kam se zapisuje každé zápisové volání jako JSON řádek (na stderr jdou vždy) |
 | `REPORT_TIMEZONE` | `UTC` | Časové pásmo pro data a reporty, např. `Europe/Prague` |
+| `MEDUSA_EXTENSION` | | JavaScriptový modul s dalšími tooly, HTTP cestami a instrukcemi |
 
 ### Endpointy
 

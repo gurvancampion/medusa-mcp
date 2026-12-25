@@ -5,6 +5,7 @@ import { registerTools } from "./tools/index.js";
 import { registerResources } from "./resources.js";
 import { registerPrompts } from "./prompts.js";
 import { registerApps } from "./apps.js";
+import type { Extension } from "./extension.js";
 
 function instructions(cfg: MedusaConfig) {
   const tz = process.env.REPORT_TIMEZONE || "UTC";
@@ -23,9 +24,13 @@ function instructions(cfg: MedusaConfig) {
     .join(" ");
 }
 
-export function createServer(medusa: MedusaClient, cfg: MedusaConfig): McpServer {
-  const server = new McpServer({ name: "medusa-mcp", version: "0.4.0" }, { instructions: instructions(cfg) });
+export function createServer(medusa: MedusaClient, cfg: MedusaConfig, extension: Extension = {}): McpServer {
+  const server = new McpServer(
+    { name: "medusa-mcp", version: "0.4.0" },
+    { instructions: extension.instructions ?? instructions(cfg) },
+  );
   const ctx = registerTools(server, medusa, cfg);
+  extension.tools?.(ctx);
   registerResources(server, ctx);
   registerPrompts(server, ctx);
   registerApps(server);

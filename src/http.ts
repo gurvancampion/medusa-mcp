@@ -13,11 +13,14 @@ import { loadHttpConfig, loadMedusaConfig } from "./config.js";
 import { MedusaClient } from "./medusa.js";
 import { OwnerPasswordOAuthProvider, withIssuer } from "./oauth.js";
 import { createServer } from "./server.js";
+import { loadExtension } from "./extension.js";
 
 export async function startHttp() {
   const http = loadHttpConfig();
   const mcfg = loadMedusaConfig();
   const medusa = new MedusaClient(mcfg);
+  const extension = await loadExtension(mcfg.extension);
+  createServer(medusa, mcfg, extension); // a broken extension stops the start, not each request
   const base = new URL(http.publicUrl);
   const mcpUrl = new URL("/mcp", base);
   const provider = new OwnerPasswordOAuthProvider(http, base.href);
@@ -79,9 +82,11 @@ export async function startHttp() {
     resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpUrl),
   });
 
+  extension.routes?.(app, auth, medusa);
+
   // Stateless Streamable HTTP: a fresh server + transport per request
   app.post("/mcp", auth, express.json({ limit: "1mb" }), async (req, res) => {
-    const server: McpServer = createServer(medusa, mcfg);
+    const server: McpServer = createServer(medusa, mcfg, extension);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     res.on("close", () => {
       transport.close();
